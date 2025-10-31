@@ -1,0 +1,30 @@
+{
+  "name": "ripple-ui",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "14.2.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "20.14.12",
+    "@types/react": "18.3.3",
+    "autoprefixer": "^10.4.20",
+    "clsx": "^2.1.1",
+    "dayjs": "^1.11.19",
+    "lucide-react": "^0.548.0",
+    "postcss": "^8.4.41",
+    "recharts": "^3.3.0",
+    "swr": "^2.3.6",
+    "tailwindcss": "^3.4.13",
+    "typescript": "5.6.2",
+    "zustand": "^5.0.8"
+  }
+}

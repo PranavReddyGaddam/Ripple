@@ -1,0 +1,69 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.next-static/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+
+# UI build artifacts
+services/ui/.next/
+services/ui/node_modules/
+services/ui/.turbo/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.build/
+.eggs/
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+.mypy_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ruff_cache/
+
+# IDE/editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*.iml
+
+# Docker
+**/.dockerignore
+.docker/
+/docker-cache/
+
+# Logs & temp
+*.log
+*.tmp
+.tmp/
+
+# Local data
+infra/local/
+postgres-data/
+redpanda-data/
+
+# Images & artifacts
+*.tgz
+*.tar
+
+# OS Trash
+.Trashes

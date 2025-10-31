@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-body: 'Aeonik', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-bold: 'Aeonik Bold', 'Aeonik', ui-sans-serif, system-ui;
+  --bg-gradient: radial-gradient(1200px 600px at 10% -10%, rgba(191, 232, 255, 0.6), rgba(191, 232, 255, 0) 60%),
+    radial-gradient(800px 400px at 110% 10%, rgba(147, 197, 253, 0.5), rgba(147, 197, 253, 0) 60%),
+    linear-gradient(180deg, #f8fbff 0%, #e8f3ff 50%, #eef7ff 100%);
+}
+
+@font-face {
+  font-family: 'Aeonik';
+  src: local('Aeonik'), url('../Aeonik-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Aeonik Bold';
+  src: local('Aeonik Bold'), local('Aeonik-Bold'), url('../Aeonik-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html, body { height: 100%; }
+body {
+  /* Use supplied artwork as the first layer, then our soft gradient */
+  background-image: url('../mountains.png'), var(--bg-gradient);
+  background-size: cover, auto;
+  background-repeat: no-repeat, no-repeat;
+  background-position: center top, center;
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, h4 { font-family: var(--font-bold); }
+
+.glass {
+  @apply bg-white/30 border border-white/20 rounded-2xl backdrop-blur-glass shadow-glass; 
+}
+
+.pill {
+  @apply bg-white/20 border border-white/30 rounded-full backdrop-blur-sm px-3 py-1 text-sm;
+}
+
+

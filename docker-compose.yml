@@ -1,0 +1,138 @@
+services:
+  redpanda:
+    image: redpandadata/redpanda:latest
+    command: redpanda start --overprovisioned --smp 1 --memory 1G --reserve-memory 0M --check=false --kafka-addr 0.0.0.0:9092 --advertise-kafka-addr redpanda:9092
+    ports:
+      - "9092:9092"
+      - "9644:9644"
+    healthcheck:
+      test: ["CMD", "bash", "-lc", "rpk cluster info -X brokers=redpanda:9092 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  postgres:
+    image: timescale/timescaledb-ha:pg16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ripple
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+  ui:
+    build:
+      context: .
+      dockerfile: services/ui/Dockerfile
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NODE_ENV=development
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - ./services/ui:/app
+    command: npm run dev
+
+  # Workers: Ingestors
+  ingestor_twitter:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment:
+      - KAFKA_BROKERS=redpanda:9092
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/ripple
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - redpanda
+      - postgres
+    command: python -m services.ingestors.twitter_stub
+    restart: unless-stopped
+
+  ingestor_reddit:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment:
+      - KAFKA_BROKERS=redpanda:9092
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/ripple
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - redpanda
+      - postgres
+    command: python -m services.ingestors.reddit
+    restart: unless-stopped
+
+  ingestor_news:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment:
+      - KAFKA_BROKERS=redpanda:9092
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/ripple
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - redpanda
+      - postgres
+    command: python -m services.ingestors.news
+    restart: unless-stopped
+
+  # Workers: Processors
+  processor_enrich:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment:
+      - KAFKA_BROKERS=redpanda:9092
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/ripple
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - redpanda
+      - postgres
+    command: python -m services.processors.enrich_agent
+    restart: unless-stopped
+
+  processor_topic:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment:
+      - KAFKA_BROKERS=redpanda:9092
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/ripple
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - redpanda
+      - postgres
+    command: python -m services.processors.topic_agent
+    restart: unless-stopped
+
+  processor_alerts:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment:
+      - KAFKA_BROKERS=redpanda:9092
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/ripple
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - redpanda
+      - postgres
+    command: python -m services.processors.alert_agent
+    restart: unless-stopped
